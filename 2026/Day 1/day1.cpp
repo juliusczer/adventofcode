@@ -4,6 +4,10 @@
 
 bool cmp(std::pair<int, int>& a, std::pair<int, int>& b) { 
     return a.second > b.second; 
+}
+
+bool lestCommonCmp(std::pair<int, int>& a, std::pair<int, int>& b) { 
+    return a.second < b.second; 
 } 
 
 int main() {
@@ -41,7 +45,17 @@ int main() {
 
     result = first * second * third;
 
-    std::cout << result << std::endl;
+    std::cout << "Day 1 Part 1: " << result << std::endl;
+
+    std::sort(vec.begin(), vec.end(), lestCommonCmp);
+
+    first = vec[0].first;
+    second = vec[1].first;
+    third = vec[2].first;
+
+    result = first * second * third;
+
+    std::cout << "Day 1 Part 2: " << result << std::endl;
 
     return 0;
 }
