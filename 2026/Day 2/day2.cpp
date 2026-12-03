@@ -1,16 +1,14 @@
 #include <iostream>
 #include <fstream>
 
-int main() {
+bool cmp(char a, char b) {
+    std::string reverseOrder = "rvbgyo";
+    return reverseOrder.find(a) < reverseOrder.find(b);
+}
 
-    std::ifstream inputFile("input.txt");
-
-    std::string order = "roygbv";
+int getDistance(const std::string& input, const std::string& order) {
     int previousWaypoint = 0;
-    std::string input;
     int totalDistance = 0;
-
-    inputFile >> input;
 
     for (int i = 0; i < input.length(); i++) {
         for (int j = 0; j < order.length(); j++) {
@@ -22,7 +20,23 @@ int main() {
         }
     }
 
-    std::cout << "Part 1: " << totalDistance << std::endl;
+    return totalDistance;
+}
+
+int main() {
+
+    std::ifstream inputFile("input.txt");
+
+    std::string order = "roygbv";
+    std::string input;
+
+    inputFile >> input;
+
+    std::cout << "Part 1: " << getDistance(input, order) << std::endl;
+
+    std::sort(input.begin(), input.end(), cmp);
+
+    std::cout << "Part 2: " << getDistance(input, order) << std::endl;
 
     return 0;
 }
