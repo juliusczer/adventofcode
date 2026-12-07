@@ -3,6 +3,14 @@
 #include <sstream>
 #include <climits>
 
+struct point {
+    int x = 0;
+    int y = 0;
+    bool operator==(const point& other) const { 
+        return x == other.x && y == other.y; 
+    }
+};
+
 class node {
 public:
     int value = 0;
@@ -25,21 +33,18 @@ public:
         nodeB.neighbors.push_back(&nodeA);
     }
 
-    int eccentricity(const node& startNode) const {
+    std::vector<int> distancesFrom(const node& startNode) const {
         std::vector<int> distanceFromStart(N, -1);
         std::queue<const node*> toVisit;
 
         distanceFromStart[startNode.value - 1] = 0;
         toVisit.push(&startNode);
 
-        int farthestDistance = 0;
         while (!toVisit.empty()) {
             const node* currentNode = toVisit.front();
             toVisit.pop();
 
             int currentDistance = distanceFromStart[currentNode->value - 1];
-            farthestDistance = currentDistance;
-
             for (const node* neighbor : currentNode->neighbors) {
                 if (distanceFromStart[neighbor->value - 1] == -1) {
                     distanceFromStart[neighbor->value - 1] = currentDistance + 1;
@@ -47,7 +52,12 @@ public:
                 }
             }
         }
-        return farthestDistance;
+        return distanceFromStart;
+    }
+
+    int eccentricity(const node& startNode) const {
+        std::vector<int> distances = distancesFrom(startNode);
+        return *std::max_element(distances.begin(), distances.end());
     }
 
     std::vector<int> center() const {
@@ -66,6 +76,60 @@ public:
             }
         }
         return centerIds;
+    }
+
+    std::vector<point> gridPositions() const {
+        std::vector<const node*> corners;
+        for (const node& light : nodes) {
+            if (light.neighbors.size() == 2) corners.push_back(&light);
+        }
+
+        const node& cornerA = *corners[0];
+        std::vector<int> distanceFromA = distancesFrom(cornerA);
+
+        const node* cornerB = corners[1];
+        for (const node* corner : corners) {
+            if (corner != &cornerA && distanceFromA[corner->value - 1] < distanceFromA[cornerB->value - 1]) {
+                cornerB = corner;
+            }
+        }
+        std::vector<int> distanceFromB = distancesFrom(*cornerB);
+        int sideLength = distanceFromA[cornerB->value - 1] + 1;
+
+        std::vector<point> positions(N);
+        for (const node& light : nodes) {
+            int dA = distanceFromA[light.value - 1];
+            int dB = distanceFromB[light.value - 1];
+            int y = (dA + dB - (sideLength - 1)) / 2;
+            int x = dA - y;
+            positions[light.value - 1] = {x, y};
+        }
+        return positions;
+    }
+
+    point orient(point target1, point target2, point target3, int lightId) const {
+        std::vector<point> positions = gridPositions();
+
+        for (int variant = 0; variant < 8; ++variant) {
+            auto transform = [variant](point p) {
+                if (variant & 4) std::swap(p.x, p.y);
+                if (variant & 1) p.x = -p.x;
+                if (variant & 2) p.y = -p.y;
+                return p;
+            };
+
+            point light1 = transform(positions[0]);
+            int shiftX = target1.x - light1.x;
+            int shiftY = target1.y - light1.y;
+            auto place = [&](point p) {
+                p = transform(p);
+                return point{p.x + shiftX, p.y + shiftY};
+            };
+
+            if (place(positions[1]) == target2 && place(positions[2]) == target3) {
+                return place(positions[lightId - 1]);
+            }
+        }
     }
 
 private:
@@ -93,5 +157,8 @@ int main() {
     for (int id : graph.center()) {
         std::cout << id << std::endl;
     }
+
+    point answer = graph.orient({47, 30}, {29, 59}, {56, 35}, 2026);
+    std::cout << "Part 2: " << answer.x << "," << answer.y << std::endl;
     return 0;
 }
