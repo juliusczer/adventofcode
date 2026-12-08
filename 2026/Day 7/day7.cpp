@@ -67,8 +67,7 @@ int main() {
                 newCoord.y = map[m[4].str()].y + std::stod(m[3]);
                 map[m[1].str()] = newCoord;
                 progress = true;
-            } else if (std::regex_match(line, m, betweenRe)
-                    && map.count(m[2].str()) && map.count(m[3].str())) {
+            } else if (std::regex_match(line, m, betweenRe) && map.count(m[2].str()) && map.count(m[3].str())) {
                 coordinate coord;
                 coord.x = ( map[m[2].str()].x + map[m[3].str()].x ) / 2;
                 coord.y = ( map[m[2].str()].y + map[m[3].str()].y ) / 2;
