@@ -3,6 +3,7 @@
 #include <regex>
 #include <vector>
 
+// File Input Regexes
 static const std::regex seedRe   (R"(\s*Seed:\s*(\w+)\s*)");
 static const std::regex startRe  (R"(\s*Password start:\s*(\d+)\s*)");
 static const std::regex lengthRe (R"(\s*Password length:\s*(\d+)\s*)");
@@ -14,6 +15,8 @@ int main() {
     std::string result;
     std::smatch m;
     std::string line;
+
+    // Open and parse the input file
     std::ifstream inputFile("input.txt");
     while(std::getline(inputFile, line)) {
         if (std::regex_match(line, m, seedRe)) {
@@ -25,6 +28,10 @@ int main() {
         }
     }
 
+    // Recursively build the result string by taking the beginning portion of the string, 
+    // pushing each character of the portion onto a stack, and then popping each character 
+    // off the stack to get the portion in reverse order and then append to the end of the
+    // current result string.
     result = seed;
     int idx = 0;
     while (result.length() < (start + length)) {
@@ -41,8 +48,14 @@ int main() {
         result = result + reversed;
         idx++;
     }
+
+    // Print Part 1
     std::cout << "Part 1: " << result.substr(start - 1, length) << std::endl;
 
+
+    // Similar to part 1 but only keep track of how long the result string would be and 
+    // store a short prefix of it. Each step only reads from near the beginning
+    // of the string, so the prefix is all that's needed to reverse each portion.
     const unsigned long long pos       = static_cast<unsigned long long>(start) + 100000000000000 - 1;
     const unsigned long long len2      = static_cast<unsigned long long>(length);
     const unsigned long long targetEnd = pos + len2;
@@ -81,6 +94,8 @@ int main() {
 
         L = chunkEnd;
     }
+
+    // Print Part 2
     std::cout << "Part 2: " << answer << std::endl;
 
     return 0;
